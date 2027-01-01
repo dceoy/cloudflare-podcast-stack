@@ -44,5 +44,3 @@ jobs:
       actions: read
       checks: read
       statuses: read
-    with:
-      unconditional: true
