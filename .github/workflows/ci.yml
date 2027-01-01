@@ -1,0 +1,48 @@
+---
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+  workflow_dispatch:  # checkov:skip=CKV_GHA_7:Manual CI runs do not require inputs
+permissions:
+  contents: read
+jobs:
+  package-lint-and-test:
+    permissions:
+      contents: read
+    uses: dceoy/gha-for-devops/.github/workflows/typescript-package-script.yml@a49d8c5289d9ac33c9eef275f0238dd6a8b306d5  # v2.3.5
+    with:
+      package-scripts: format:check,lint,typecheck,test
+      package-path: .
+      audit: true
+  github-actions-lint-and-scan:
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: dceoy/gha-for-devops/.github/workflows/github-actions-lint-and-scan.yml@a49d8c5289d9ac33c9eef275f0238dd6a8b306d5  # v2.3.5
+    with:
+      search-path: .github/workflows
+  dependabot-auto-merge:
+    if: >
+      github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    needs:
+      - package-lint-and-test
+      - github-actions-lint-and-scan
+    uses: dceoy/gha-for-devops/.github/workflows/dependabot-auto-merge.yml@a49d8c5289d9ac33c9eef275f0238dd6a8b306d5  # v2.3.5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+      statuses: read
+    with:
+      unconditional: true
