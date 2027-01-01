@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/show.schema.json",
+  "title": "The Lighthouse Log",
+  "description": "A fictional keeper reads short entries from the log of a lighthouse that does not exist.\n\nThis show only demonstrates the stack.",
+  "language": "en",
+  "author": "The Lighthouse Keeper",
+  "categories": [{ "name": "Fiction", "subcategory": "Drama" }],
+  "explicit": false,
+  "type": "episodic",
+  "cover": "cover.png",
+  "copyright": "© The Lighthouse Keeper"
+}

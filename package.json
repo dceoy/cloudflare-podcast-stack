@@ -8,14 +8,19 @@
   "scripts": {
     "audit": "pnpm audit",
     "audit:fix": "pnpm audit --fix=override",
-    "lint": "oxlint src && biome lint . --error-on-warnings --max-diagnostics=250 && markdownlint-cli2 '**/*.{md,mdx,markdown}'",
-    "lint:fix": "oxlint --fix src && biome lint --write . && markdownlint-cli2 --fix '**/*.{md,mdx,markdown}'",
+    "lint": "oxlint . && biome lint . --error-on-warnings --max-diagnostics=250 && markdownlint-cli2 '**/*.{md,mdx,markdown}'",
+    "lint:fix": "oxlint --fix . && biome lint --write . && markdownlint-cli2 --fix '**/*.{md,mdx,markdown}'",
     "format": "biome format --write . && oxfmt --write '**/*.{md,mdx}' --no-error-on-unmatched-pattern",
     "format:check": "biome format . && oxfmt --check '**/*.{md,mdx}' --no-error-on-unmatched-pattern",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "astro sync && astro check && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "astro dev",
+    "validate": "node scripts/validate.ts",
+    "build": "astro build",
+    "wrangler:config": "node scripts/wrangler-config.ts",
+    "audio:upload": "node scripts/upload-audio.ts",
+    "audio:check": "node scripts/check-audio.ts",
+    "deploy": "pnpm run wrangler:config && wrangler deploy",
     "all": "pnpm run format && pnpm run lint:fix && pnpm run typecheck && pnpm run audit:fix && pnpm run test"
   },
   "repository": {
@@ -28,14 +33,24 @@
     "podcast"
   ],
   "license": "AGPL-3.0",
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "astro": "^7.5.5",
+    "aws4fetch": "^1.0.20",
+    "marked": "^18.4.5",
+    "sharp": "^0.35.6"
+  },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "^2.6.8",
     "@types/node": "^26.6.6",
+    "@xmldom/xmldom": "^0.9.12",
     "markdownlint-cli2": "^0.25.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "7.1.2000",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "wrangler": "^4.164.0"
   },
   "engines": {

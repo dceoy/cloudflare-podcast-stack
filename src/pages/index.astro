@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, formatDuration, getLabels } from "../lib/labels.ts";
+import { config, show } from "../lib/site.ts";
+---
+
+<BaseLayout description={show.description}>
+  <section class="show">
+    <img src={`/${config.slug}/${show.cover}`} alt="" width="200" height="200" />
+    <div>
+      <h1>{show.title}</h1>
+      <p class="meta">{show.author}</p>
+      <p class="prewrap">{show.description}</p>
+    </div>
+  </section>
+  <h2>{getLabels(show.language).episodes}</h2>
+  <ol class="episodes">
+    {
+      show.episodes.map((episode) => (
+        <li>
+          <h3>
+            <a href={`/${config.slug}/episodes/${episode.id}/`}>{episode.title}</a>
+          </h3>
+          <p class="meta">
+            <time datetime={episode.publishedAt}>
+              {formatDate(episode.publishedAt, show.language)}
+            </time>
+            {' · '}
+            {formatDuration(episode.audio.seconds)}
+          </p>
+          <p class="prewrap">{episode.description}</p>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>

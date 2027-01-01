@@ -23,3 +23,7 @@ updates:
       npm-dependencies:
         patterns:
           - '*'
+    # @astrojs/check needs the programmatic API of TypeScript 6.
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=7.0.0']

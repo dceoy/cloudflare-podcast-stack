@@ -16,7 +16,7 @@
   },
   "overrides": [
     {
-      "files": ["**/*.test.ts"],
+      "files": ["**/*.test.ts", "src/lib/test-helpers.ts"],
       "rules": {
         "typescript/no-floating-promises": "off",
         "typescript/no-unsafe-type-assertion": "off"
@@ -24,6 +24,8 @@
     }
   ],
   "rules": {
-    "no-await-in-loop": "off"
+    "no-await-in-loop": "off",
+    "unicorn/no-array-sort": "off",
+    "import/no-unassigned-import": "off"
   }
 }

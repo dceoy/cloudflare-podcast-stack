@@ -1,0 +1,124 @@
+---
+name: Validate, build, and deploy a podcast show
+on:
+  workflow_call:
+    inputs:
+      slug:
+        required: true
+        type: string
+        description: Path of the show on the shared host; "audio" is reserved
+      base-url:
+        required: true
+        type: string
+        description: HTTPS origin shared by every show, such as https://podcast.example.com
+      show-path:
+        required: false
+        type: string
+        description: Directory of the caller repository that holds show.json
+        default: .
+      bucket:
+        required: false
+        type: string
+        description: R2 bucket for the audio (required to deploy)
+        default: ""
+      audio-artifact:
+        required: false
+        type: string
+        description: Artifact of this workflow run that holds new audio files (not needed when the bucket has them all)
+        default: ""
+      deploy:
+        required: false
+        type: boolean
+        description: Whether to upload the audio and deploy the Worker after the build
+        default: false
+      runs-on:
+        required: false
+        type: string
+        description: GitHub Actions runner to use
+        default: ubuntu-latest
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+        description: Cloudflare account ID (required to deploy)
+      CLOUDFLARE_API_TOKEN:
+        required: false
+        description: API token that can deploy the Worker and its routes (required to deploy)
+      R2_ACCESS_KEY_ID:
+        required: false
+        description: Access key ID of an R2 token for the bucket (required to deploy)
+      R2_SECRET_ACCESS_KEY:
+        required: false
+        description: Secret access key of the same R2 token (required to deploy)
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+    working-directory: stack
+jobs:
+  deploy-show:
+    permissions:
+      contents: read
+    runs-on: ${{ inputs.runs-on }}
+    concurrency:
+      group: deploy-show-${{ inputs.slug }}-${{ inputs.deploy && 'deploy' || github.run_id }}
+      cancel-in-progress: false
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      PODCAST_BASE_URL: ${{ inputs.base-url }}
+      PODCAST_SHOW_DIR: ${{ github.workspace }}/show/${{ inputs.show-path }}
+      PODCAST_SLUG: ${{ inputs.slug }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Checkout the show
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: show
+          persist-credentials: false
+      - name: Checkout the stack at the commit of this workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: stack
+          persist-credentials: false
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1  # v3.2.0
+        with:
+          runtime: node
+          working-directory: stack
+          install: false
+          cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime
+      - name: Validate the show
+        run: pnpm validate
+      - name: Build the site and the feed
+        run: pnpm build
+      - name: Check the Worker configuration
+        run: |
+          pnpm wrangler:config
+          pnpm exec wrangler deploy --dry-run
+      - name: Download new audio
+        if: inputs.deploy && inputs.audio-artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ inputs.audio-artifact }}
+          path: audio
+      - name: Upload new audio
+        if: inputs.deploy
+        env:
+          AUDIO_DIR: ${{ inputs.audio-artifact != '' && format('{0}/audio', github.workspace) || '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_BUCKET: ${{ inputs.bucket }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: pnpm audio:upload ${AUDIO_DIR:+"${AUDIO_DIR}"}
+      - name: Check HEAD and byte ranges of the public audio
+        if: inputs.deploy
+        run: pnpm audio:check
+      - name: Deploy the Worker
+        if: inputs.deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec wrangler deploy

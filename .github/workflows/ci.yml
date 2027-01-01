@@ -23,6 +23,14 @@ jobs:
       package-scripts: format:check,lint,typecheck,test
       package-path: .
       audit: true
+  sample-show:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/deploy-show.yml
+    with:
+      slug: sample-show
+      base-url: https://podcast.example.com
+      show-path: examples/sample-show
   github-actions-lint-and-scan:
     permissions:
       contents: read
@@ -36,6 +44,7 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     needs:
       - package-lint-and-test
+      - sample-show
       - github-actions-lint-and-scan
     uses: dceoy/gha-for-devops/.github/workflows/dependabot-auto-merge.yml@a49d8c5289d9ac33c9eef275f0238dd6a8b306d5  # v2.3.5
     permissions:

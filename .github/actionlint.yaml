@@ -1,0 +1,7 @@
+---
+# GitHub syntax that actionlint does not know yet.
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      - property "workflow_(repository|sha)" is not defined in object type
+      - reusable workflow call "\$/.+" at "uses" is not following the format

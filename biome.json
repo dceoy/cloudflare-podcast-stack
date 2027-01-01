@@ -4,7 +4,17 @@
     "indentWidth": 2
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!**/*.mdx", "!!**/*.yaml", "!!**/*.yml"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/*.mdx",
+      "!!**/*.yaml",
+      "!!**/*.yml",
+      "!!**/dist",
+      "!!**/.astro",
+      "!!wrangler.json",
+      "!!**/.wrangler"
+    ]
   },
   "linter": {
     "enabled": true,
@@ -19,27 +29,52 @@
         "noDefaultExport": "off"
       },
       "correctness": {
-        "useQwikValidLexicalScope": "off"
+        "useQwikValidLexicalScope": "off",
+        "noNodejsModules": "off"
       }
     }
   },
   "overrides": [
     {
-      "includes": ["src/**/*.test.ts"],
+      "includes": ["src/**/*.test.ts", "src/lib/test-helpers.ts"],
       "linter": {
         "rules": {
           "correctness": {
-            "noNodejsModules": "off"
+            "noUnresolvedImports": "off"
           },
           "style": {
             "useConsistentTestIt": "off",
             "useNamingConvention": "off"
           },
           "suspicious": {
-            "useAwait": "off"
+            "useAwait": "off",
+            "noMisplacedAssertion": "off"
           },
           "performance": {
             "useTopLevelRegex": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off",
+            "noUnresolvedImports": "off",
+            "useImportExtensions": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
           }
         }
       }

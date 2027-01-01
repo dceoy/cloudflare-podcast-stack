@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/episode.schema.json",
+  "guid": "5f0c1a52-6d0e-4a8f-9a53-2f4be1d7c002",
+  "title": "Fog & bells",
+  "description": "Three days of fog, and a bell nobody rings.",
+  "publishedAt": "2026-01-12T06:00:00+09:00",
+  "number": 2,
+  "audio": {
+    "file": "fog-and-bells.mp3",
+    "bytes": 58012800,
+    "seconds": 3625,
+    "sha256": "271087fe4813e9e112dd55cc76bf8a397eab14faf4d9a0f6ab5dd7516223d606"
+  }
+}
