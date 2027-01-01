@@ -1,0 +1,45 @@
+{
+  "name": "cloudflare-podcast-stack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "validate": "node scripts/validate.ts",
+    "build": "astro build",
+    "wrangler:config": "node scripts/wrangler-config.ts",
+    "audio:upload": "node scripts/upload-audio.ts",
+    "audio:check": "node scripts/check-audio.ts",
+    "format": "biome format --write . && oxfmt --write '**/*.md'",
+    "format:check": "biome format . && oxfmt --check '**/*.md'",
+    "lint": "oxlint . && biome lint . --error-on-warnings --diagnostic-level=warn && markdownlint-cli2 '**/*.md'",
+    "typecheck": "astro sync && astro check && tsc --noEmit",
+    "test": "node --test 'tests/**/*.test.ts'"
+  },
+  "dependencies": {
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "astro": "7.5.5",
+    "aws4fetch": "1.0.20",
+    "marked": "18.4.5",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "@xmldom/xmldom": "0.9.12",
+    "markdownlint-cli2": "0.25.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "6.0.3",
+    "wrangler": "4.177.0"
+  }
+}

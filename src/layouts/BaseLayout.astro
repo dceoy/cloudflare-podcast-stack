@@ -1,0 +1,46 @@
+---
+import { siteUrl } from '../lib/config.ts';
+import { getLabels } from '../lib/labels.ts';
+import { config, show } from '../lib/site.ts';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const home = siteUrl(config);
+const labels = getLabels(show.language);
+const pageTitle = title ? `${title} | ${show.title}` : show.title;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={show.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title={show.title} href={`${home}feed.xml`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={`${home}${show.cover}`} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{labels.skip}</a>
+    <header>
+      <a href={`/${config.slug}/`}>{show.title}</a>
+      <a href={`/${config.slug}/feed.xml`}>{labels.feed}</a>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>{show.copyright ?? show.author}</footer>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Podcast episode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["guid", "title", "description", "publishedAt", "audio"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "guid": {
+      "description": "Permanent identifier, such as a UUID. Never change it after publishing, or apps show the episode twice.",
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^\\S+$"
+    },
+    "title": { "$ref": "#/$defs/line" },
+    "description": {
+      "description": "Plain-text summary. The full show notes go in the Markdown file with the same name.",
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^\\S([\\s\\S]*\\S)?$"
+    },
+    "publishedAt": {
+      "description": "RFC 3339 date and time with an offset. Sets the order and the displayed date; it does not delay publishing.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "type": {
+      "description": "Defaults to full.",
+      "enum": ["full", "trailer", "bonus"]
+    },
+    "season": { "type": "integer", "minimum": 1 },
+    "number": { "type": "integer", "minimum": 1 },
+    "explicit": {
+      "description": "Defaults to the value of the show.",
+      "type": "boolean"
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "bytes", "seconds", "sha256"],
+      "properties": {
+        "file": {
+          "description": "MP3 file name, which becomes part of the public URL. Published files are immutable: new audio needs a new name.",
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.mp3$"
+        },
+        "bytes": {
+          "description": "File size. The maximum is the largest file Cloudflare caches on the Free, Pro, and Business plans.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512000000
+        },
+        "seconds": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^\\S(.*\\S)?$"
+    }
+  }
+}

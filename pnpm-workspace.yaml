@@ -1,0 +1,13 @@
+minimumReleaseAge: 1440
+# Keep the project dependency graph readable by single-document scanners.
+pmOnFail: ignore
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+# Patched versions that the parent packages do not allow yet.
+overrides:
+  css-what: 8.1.0
+  domutils: 4.1.0
+  katex: 0.18.2
+  ws: 8.23.4

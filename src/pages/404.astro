@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLabels } from '../lib/labels.ts';
+import { show } from '../lib/site.ts';
+
+const { notFound } = getLabels(show.language);
+---
+
+<BaseLayout title={notFound} description={notFound} noindex>
+  <h1>{notFound}</h1>
+</BaseLayout>
