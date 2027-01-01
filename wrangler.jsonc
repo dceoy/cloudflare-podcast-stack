@@ -1,0 +1,8 @@
+// Secret values are configured separately and never stored in Git.
+{
+  "name": "cloudflare-podcast-stack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-27",
+  "workers_dev": false,
+  "preview_urls": true
+}

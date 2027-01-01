@@ -1,0 +1,52 @@
+{
+  "name": "cloudflare-podcast-stack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reusable podcast hosting stack on Cloudflare",
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "audit": "pnpm audit",
+    "audit:fix": "pnpm audit --fix=override",
+    "lint": "oxlint src && biome lint . --error-on-warnings --max-diagnostics=250 && markdownlint-cli2 '**/*.{md,mdx,markdown}'",
+    "lint:fix": "oxlint --fix src && biome lint --write . && markdownlint-cli2 --fix '**/*.{md,mdx,markdown}'",
+    "format": "biome format --write . && oxfmt --write '**/*.{md,mdx}' --no-error-on-unmatched-pattern",
+    "format:check": "biome format . && oxfmt --check '**/*.{md,mdx}' --no-error-on-unmatched-pattern",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "all": "pnpm run format && pnpm run lint:fix && pnpm run typecheck && pnpm run audit:fix && pnpm run test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dceoy/cloudflare-podcast-stack.git"
+  },
+  "keywords": [
+    "cloudflare-workers",
+    "wrangler",
+    "podcast"
+  ],
+  "license": "AGPL-3.0",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@types/node": "^26.6.6",
+    "markdownlint-cli2": "^0.24.1",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "7.0.2007",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.164.0"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "pnpm": ">=11"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.23.4",
+      "onFail": "download"
+    }
+  }
+}
