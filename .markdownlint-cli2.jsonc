@@ -1,13 +1,7 @@
 {
   "config": {
     "MD013": false,
-    "MD033": false,
     "MD041": false
   },
-  "ignores": [
-    "**/node_modules/**",
-    "**/dist/**",
-    "**/.astro/**",
-    "**/.wrangler/**"
-  ]
+  "ignores": ["**/node_modules/**", "**/dist/**"]
 }

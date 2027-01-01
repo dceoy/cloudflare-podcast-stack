@@ -1,27 +1,27 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { AwsClient } from 'aws4fetch';
-import { audioKey, audioUrl, type SiteConfig } from './config.ts';
-import type { Episode } from './show.ts';
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { AwsClient } from "aws4fetch";
+import { audioKey, audioUrl, type SiteConfig } from "./config.ts";
+import type { Episode } from "./show.ts";
 
-const HASH_HEADER = 'x-amz-meta-sha256';
-const AUDIO_TYPE = 'audio/mpeg';
+const HASH_HEADER = "x-amz-meta-sha256";
+const AUDIO_TYPE = "audio/mpeg";
 
 /** An R2 bucket behind its S3-compatible API. */
 export interface Bucket {
-  client: Pick<AwsClient, 'fetch'>;
+  client: Pick<AwsClient, "fetch">;
   /** Endpoint and bucket name, without a trailing slash. */
   url: string;
 }
 
 const readAudio = (
   dir: string,
-  { file, bytes, sha256 }: Episode['audio'],
+  { file, bytes, sha256 }: Episode["audio"],
 ): Buffer<ArrayBuffer> => {
   const path = join(dir, file);
   const body = readFileSync(path);
-  const actualHash = createHash('sha256').update(body).digest('hex');
+  const actualHash = createHash("sha256").update(body).digest("hex");
   if (body.length !== bytes || actualHash !== sha256) {
     throw new Error(
       `${path} does not match its metadata: ${body.length} bytes, sha256 ${actualHash}`,
@@ -34,9 +34,9 @@ const readAudio = (
 const isStored = async (
   { client }: Bucket,
   objectUrl: string,
-  { file, bytes, sha256 }: Episode['audio'],
+  { file, bytes, sha256 }: Episode["audio"],
 ): Promise<boolean> => {
-  const response = await client.fetch(objectUrl, { method: 'HEAD' });
+  const response = await client.fetch(objectUrl, { method: "HEAD" });
   if (response.status === 404) {
     return false;
   }
@@ -45,7 +45,7 @@ const isStored = async (
   }
   if (
     response.headers.get(HASH_HEADER) !== sha256 ||
-    response.headers.get('content-length') !== String(bytes)
+    response.headers.get("content-length") !== String(bytes)
   ) {
     throw new Error(
       `The bucket holds different audio as ${file}. Published audio is immutable: use a new file name.`,
@@ -61,14 +61,14 @@ const upload = async (
   body: Buffer<ArrayBuffer>,
 ): Promise<void> => {
   const response = await client.fetch(objectUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
-      'cache-control': 'public, max-age=31536000, immutable',
-      'content-type': AUDIO_TYPE,
+      "cache-control": "public, max-age=31536000, immutable",
+      "content-type": AUDIO_TYPE,
       // Never replace an object that appeared after the HEAD request.
-      'if-none-match': '*',
+      "if-none-match": "*",
       // R2 rejects the upload when the body does not have this hash.
-      'x-amz-content-sha256': sha256,
+      "x-amz-content-sha256": sha256,
       [HASH_HEADER]: sha256,
     },
     body,
@@ -90,7 +90,7 @@ export const syncAudio = async (
   episodes: Episode[],
   audioDir?: string,
 ): Promise<string[]> => {
-  const missing: Episode['audio'][] = [];
+  const missing: Episode["audio"][] = [];
   for (const { audio } of episodes) {
     const objectUrl = `${bucket.url}/${audioKey(config, audio.file)}`;
     if (!(await isStored(bucket, objectUrl, audio))) {
@@ -99,18 +99,18 @@ export const syncAudio = async (
   }
   if (missing.length > 0 && audioDir === undefined) {
     throw new Error(
-      `The bucket does not have these files, and no audio directory was given: ${missing.map(({ file }) => file).join(', ')}`,
+      `The bucket does not have these files, and no audio directory was given: ${missing.map(({ file }) => file).join(", ")}`,
     );
   }
   for (const audio of missing) {
-    readAudio(audioDir ?? '', audio);
+    readAudio(audioDir ?? "", audio);
   }
   for (const audio of missing) {
     await upload(
       bucket,
       `${bucket.url}/${audioKey(config, audio.file)}`,
       audio.sha256,
-      readAudio(audioDir ?? '', audio),
+      readAudio(audioDir ?? "", audio),
     );
   }
   return missing.map(({ file }) => file);
@@ -119,15 +119,15 @@ export const syncAudio = async (
 /** Checks that the public URL of an episode answers as podcast apps need. */
 export const checkPublicAudio = async (
   config: SiteConfig,
-  { file, bytes }: Episode['audio'],
+  { file, bytes }: Episode["audio"],
   request: typeof fetch = fetch,
 ): Promise<void> => {
   const url = audioUrl(config, file);
-  const identity = { 'accept-encoding': 'identity' };
+  const identity = { "accept-encoding": "identity" };
 
-  const head = await request(url, { method: 'HEAD', headers: identity });
-  const length = head.headers.get('content-length');
-  const type = head.headers.get('content-type');
+  const head = await request(url, { method: "HEAD", headers: identity });
+  const length = head.headers.get("content-length");
+  const type = head.headers.get("content-type");
   if (head.status !== 200 || length !== String(bytes) || type !== AUDIO_TYPE) {
     throw new Error(
       `HEAD ${url}: expected HTTP 200, ${bytes} bytes, ${AUDIO_TYPE}; got HTTP ${head.status}, ${length} bytes, ${type}`,
@@ -135,9 +135,9 @@ export const checkPublicAudio = async (
   }
 
   const part = await request(url, {
-    headers: { ...identity, range: 'bytes=1-2' },
+    headers: { ...identity, range: "bytes=1-2" },
   });
-  const contentRange = part.headers.get('content-range');
+  const contentRange = part.headers.get("content-range");
   await part.body?.cancel();
   if (part.status !== 206 || contentRange !== `bytes 1-2/${bytes}`) {
     throw new Error(

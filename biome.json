@@ -1,54 +1,61 @@
 {
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-  "files": {
-    "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!!**/.github",
-      "!!**/.astro",
-      "!!**/.wrangler",
-      "!!**/dist",
-      "!!**/pnpm-lock.yaml",
-      "!!wrangler.json",
-      "!!**/*.md"
-    ]
-  },
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2
   },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single"
-    }
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/*.mdx",
+      "!!**/*.yaml",
+      "!!**/*.yml",
+      "!!**/dist",
+      "!!**/.astro",
+      "!!wrangler.json",
+      "!!**/.wrangler"
+    ]
   },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "all",
-      "correctness": {
-        "noNodejsModules": "off",
-        "useQwikValidLexicalScope": "off"
-      },
-      "suspicious": {
-        "noExplicitAny": "error"
-      },
-      "style": {
-        "noDefaultExport": "off",
-        "noExcessiveLinesPerFile": "off",
-        "useExportsLast": "off"
-      },
       "complexity": {
         "useLiteralKeys": "off"
+      },
+      "style": {
+        "noExcessiveLinesPerFile": "off",
+        "useExportsLast": "off",
+        "noDefaultExport": "off"
+      },
+      "correctness": {
+        "useQwikValidLexicalScope": "off",
+        "noNodejsModules": "off"
       }
     }
   },
   "overrides": [
+    {
+      "includes": ["src/**/*.test.ts", "src/lib/test-helpers.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnresolvedImports": "off"
+          },
+          "style": {
+            "useConsistentTestIt": "off",
+            "useNamingConvention": "off"
+          },
+          "suspicious": {
+            "useAwait": "off",
+            "noMisplacedAssertion": "off"
+          },
+          "performance": {
+            "useTopLevelRegex": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["**/*.astro"],
       "linter": {
@@ -68,23 +75,6 @@
         "rules": {
           "suspicious": {
             "noConsole": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["tests/**"],
-      "linter": {
-        "rules": {
-          "performance": {
-            "useTopLevelRegex": "off"
-          },
-          "suspicious": {
-            "noMisplacedAssertion": "off",
-            "useAwait": "off"
-          },
-          "correctness": {
-            "noUnresolvedImports": "off"
           }
         }
       }

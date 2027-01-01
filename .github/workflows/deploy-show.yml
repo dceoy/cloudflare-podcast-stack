@@ -89,7 +89,7 @@ jobs:
           install: false
           cache: false
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --no-runtime
       - name: Validate the show
         run: pnpm validate
       - name: Build the site and the feed

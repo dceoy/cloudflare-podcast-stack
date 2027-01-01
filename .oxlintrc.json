@@ -3,7 +3,10 @@
   "categories": {
     "correctness": "error",
     "suspicious": "error",
-    "perf": "error"
+    "pedantic": "off",
+    "perf": "error",
+    "style": "off",
+    "restriction": "off"
   },
   "plugins": ["import", "oxc", "promise", "typescript", "unicorn"],
   "options": {
@@ -11,21 +14,18 @@
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error"
   },
-  "rules": {
-    "unicorn/prefer-set-has": "off",
-    "eslint/no-await-in-loop": "off",
-    "unicorn/consistent-function-scoping": "off",
-    "unicorn/no-array-sort": "off",
-    "import/no-named-as-default-member": "off",
-    "import/no-unassigned-import": "off"
-  },
   "overrides": [
     {
-      "files": ["tests/**"],
+      "files": ["**/*.test.ts", "src/lib/test-helpers.ts"],
       "rules": {
         "typescript/no-floating-promises": "off",
         "typescript/no-unsafe-type-assertion": "off"
       }
     }
-  ]
+  ],
+  "rules": {
+    "no-await-in-loop": "off",
+    "unicorn/no-array-sort": "off",
+    "import/no-unassigned-import": "off"
+  }
 }

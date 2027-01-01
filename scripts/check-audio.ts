@@ -1,6 +1,6 @@
-import { checkPublicAudio } from '../src/lib/audio.ts';
-import { readConfig } from '../src/lib/config.ts';
-import { loadShow } from '../src/lib/show.ts';
+import { checkPublicAudio } from "../src/lib/audio.ts";
+import { readConfig } from "../src/lib/config.ts";
+import { loadShow } from "../src/lib/show.ts";
 
 const config = readConfig();
 const { episodes } = loadShow(config.showDir);

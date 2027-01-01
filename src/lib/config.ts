@@ -1,4 +1,4 @@
-import process from 'node:process';
+import process from "node:process";
 
 /** Where a show is published, and the directory that holds its content. */
 export interface SiteConfig {
@@ -8,20 +8,20 @@ export interface SiteConfig {
 }
 
 const SAMPLE: Record<string, string> = {
-  PODCAST_SLUG: 'sample-show',
-  PODCAST_BASE_URL: 'https://podcast.example.com',
-  PODCAST_SHOW_DIR: 'examples/sample-show',
+  PODCAST_SLUG: "sample-show",
+  PODCAST_BASE_URL: "https://podcast.example.com",
+  PODCAST_SHOW_DIR: "examples/sample-show",
 };
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const MAX_SLUG_LENGTH = 40;
 // The audio of every show is served under this path on the shared host.
-const AUDIO_PREFIX = 'audio';
+const AUDIO_PREFIX = "audio";
 
 const parseOrigin = (value: string): string => {
   const url = URL.parse(value);
   // Comparing the whole URL rejects a path, query, fragment, or credentials.
-  if (url?.protocol !== 'https:' || url.href !== `${url.origin}/`) {
+  if (url?.protocol !== "https:" || url.href !== `${url.origin}/`) {
     throw new Error(
       `PODCAST_BASE_URL must be an HTTPS origin without a path, such as https://podcast.example.com: ${value}`,
     );
@@ -50,13 +50,13 @@ export const readConfig = (
   const names = Object.keys(SAMPLE);
   const missing = names.filter((name) => !env[name]);
   if (missing.length > 0 && missing.length < names.length) {
-    throw new Error(`Missing environment variables: ${missing.join(', ')}`);
+    throw new Error(`Missing environment variables: ${missing.join(", ")}`);
   }
   const values = missing.length === 0 ? env : SAMPLE;
   return {
-    slug: parseSlug(values['PODCAST_SLUG'] ?? ''),
-    origin: parseOrigin(values['PODCAST_BASE_URL'] ?? ''),
-    showDir: values['PODCAST_SHOW_DIR'] ?? '',
+    slug: parseSlug(values["PODCAST_SLUG"] ?? ""),
+    origin: parseOrigin(values["PODCAST_BASE_URL"] ?? ""),
+    showDir: values["PODCAST_SHOW_DIR"] ?? "",
   };
 };
 
